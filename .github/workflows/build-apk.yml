@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,9 +29,21 @@ jobs:
         working-directory: android
         run: gradle assembleDebug
 
-      - name: Upload APK
+      - name: Name APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk EpiDash.apk
+
+      - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: EpiDash-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: EpiDash.apk
           if-no-files-found: error
+
+      - name: Publish APK download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: EpiDash APK
+          prerelease: true
+          generate_release_notes: false
+          files: EpiDash.apk
